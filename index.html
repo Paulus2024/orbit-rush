@@ -1,42 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090e27">
-<title>Orbit Rush • One-button arcade</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#090e27">
+    <title>Orbit Rush • One-button arcade</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="orbit" aria-hidden="true"></canvas>
 <header>
-<strong>◒ ORBIT <i>RUSH</i></strong>
-<nav><button id="sound" aria-pressed="true">Sound on</button>
-<button id="show">Top 10 ↗</button></nav>
+    <strong>◒ ORBIT <i>RUSH</i></strong>
+    <nav>
+        <button id="sound" aria-pressed="true">Sound on</button>
+        <button id="show">Top 10 ↗</button>
+    </nav>
 </header>
 <main>
-<div id="intro"><small>30 seconds &nbsp; / &nbsp; 27 gates &nbsp; / &nbsp; 1 button</small></div>
-<div id="hud" hidden>
-<div><small>Score</small><b id="points"></b></div>
-<div><small>Time</small><b id="time"></b></div>
-<div><small>Combo</small><b id="chain"></b></div>
-</div>
-<section id="center">
-<small id="label"></small><h1 id="title"></h1><small id="detail"></small>
-<div id="track" hidden aria-hidden="true"></div>
-<div id="delta" hidden></div>
-</section>
-<div id="controls"><p id="hint"></p><button id="action"></button></div>
+    <div id="intro"><small>30 seconds &nbsp; / &nbsp; 27 gates &nbsp; / &nbsp; 1 button</small></div>
+    <div id="hud" hidden>
+        <div><small>Score</small><b id="points"></b></div>
+        <div><small>Time</small><b id="time"></b></div>
+        <div><small>Combo</small><b id="chain"></b></div>
+    </div>
+    <section id="center">
+        <small id="label"></small>
+        <h1 id="title"></h1><small id="detail"></small>
+        <div id="track" hidden aria-hidden="true"></div>
+        <div id="delta" hidden></div>
+    </section>
+    <div id="controls"><p id="hint"></p>
+        <button id="action"></button>
+    </div>
 </main>
 <footer><span id="best"></span><span id="status">Space / Click / Tap</span></footer>
 <section id="board" hidden>
-<small>Orbit Rush &nbsp; / &nbsp; Local standings</small>
-<h1>DAILY <i>TOP 10</i></h1>
-<div id="live"></div>
-<ol></ol>
-<button id="back">Back to arena</button> <button id="screen">Open second screen ↗</button>
-<p id="notice"></p>
+    <small>Orbit Rush &nbsp; / &nbsp; Local standings</small>
+    <h1>DAILY <i>TOP 10</i></h1>
+    <div id="live"></div>
+    <ol></ol>
+    <button id="back">Back to arena</button>
+    <button id="screen">Open second screen ↗</button>
+    <p id="notice"></p>
 </section>
 <script src="engine.js"></script>
 <script src="arena.js"></script>

@@ -35,3 +35,17 @@ Each stage tightens the timing window, from ±205 to ±160 to ±120 ms. The gate
 - To check a release, complete two rounds with the spectator window visible. Verify a score and split comparison on run two, reload to check persistence, then leave a round idle to verify automatic recovery.
 
 Created for the Event Mini Game category of the Cloud9 x JetBrains hackathon. No third-party game assets or music are included.
+
+## Reproduce the booth checks
+
+Open this folder as an IntelliJ IDEA project and select JDK 17 in Project Structure. The shared **LocalBooth** run configuration starts the game server. **BoothChecks** starts an ephemeral loopback server, compares the served game files byte for byte, checks that other paths are excluded and verifies the server rejects POST. The equivalent terminal commands from the project root are:
+
+```sh
+javac -d out Booth.java BoothCheck.java
+java -cp out BoothCheck
+node test.cjs
+```
+
+The optional browser regression test requires Playwright with its bundled Chromium. Run `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`, then `node browser-test.cjs`. To use an installed Edge browser, set the environment variable `BROWSER_CHANNEL` to `msedge` instead of installing Chromium. By default the test uses the local HTML file. You can point `GAME_URL` at a running booth station instead. It launches a temporary browser profile and advances a simulated clock through 60 rounds and a date change. No test records are added to the actual booth browser.
+
+[JetBrains workflow, inspection limits and test methodology](TOOLING.md)
