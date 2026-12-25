@@ -1,0 +1,10 @@
+*.class
+out/
+.idea/workspace.xml
+.idea/shelf/
+.idea/libraries/
+.idea/usage.statistics.xml
+.idea/tasks.xml
+.idea/dataSources*
+node_modules/
+.DS_Store
