@@ -1,0 +1,12 @@
+<idea-plugin>
+  <id>arcade.orbitrush.booth</id>
+  <name>Orbit Rush Booth Builder</name>
+  <vendor>Orbit Rush contributors</vendor>
+  <version>1.0</version>
+  <idea-version since-build="252" until-build="252.*"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.xml</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <appStarter id="orbitBooth" implementation="arcade.BoothBuilder"/>
+  </extensions>
+</idea-plugin>

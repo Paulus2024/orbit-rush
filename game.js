@@ -34,6 +34,7 @@ function load(){
   render()
 }
 function render(){
+  recap()
   const ranking=records.slice().sort((a,b)=>b.score-a.score || a.id-b.id)
   $('best').textContent='Daily best / '+fmt(ranking[0]?.score||0)
   $('status').textContent=stored?'Space / Click / Tap':'Memory only'
@@ -45,6 +46,42 @@ function render(){
     value.textContent=fmt(v.score);row.append(value);list.append(row)
   })
   return ranking[0]
+}
+// Each increase in the cumulative score represents exactly one successful gate.
+// This also lets the booth count runs saved before the recap was introduced.
+function stageHits(row){
+  const hits=[0,0,0]
+  row.splits.forEach((points,i)=>{
+    if(points>(row.splits[i-1]??0))hits[Math.floor(i/9)]++
+  })
+  return hits
+}
+function recap(){
+  const total=records.length
+  const counts=[0,0,0]
+  for(const row of records)stageHits(row).forEach((hits,i)=>counts[i]+=hits)
+  $('runs').textContent=total+' run'+(total===1?'':'s')+' today · Gate hit rate'
+  document.querySelectorAll('#recap progress').forEach((bar,i)=>{
+    const rate=total?Math.round(100*counts[i]/(total*9)):0
+    $('rate'+i).textContent=total?rate+'%':'—'
+    bar.value=rate
+  })
+  $('exportRuns').disabled=!total
+  $('exportRuns').hidden=spectator
+}
+$('exportRuns').onclick=()=>{
+  load()
+  if(!records.length)return
+  const lines=['pilot,score,opening_hits,pressure_hits,clutch_hits,total_hits']
+  for(const row of records){
+    const hits=stageHits(row)
+    lines.push([row.id,row.score,...hits,hits.reduce((a,b)=>a+b,0)].join(','))
+  }
+  const anchor=document.createElement('a')
+  anchor.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}))
+  anchor.download='orbit-rush-'+day.replaceAll(' ','-')+'.csv'
+  anchor.click()
+  setTimeout(()=>URL.revokeObjectURL(anchor.href),5000)
 }
 function publish(line){
   channel?.postMessage({line,day})
@@ -69,7 +106,7 @@ function center(label,title,detail){
 function ready(){
   mode='ready';run=null
   $('intro').hidden=false;$('hud').hidden=$('track').hidden=$('delta').hidden=true
-  center('One button','ORBIT<br><i>RUSH</i>','Precision arcade')
+  center('One button','ORBIT<br><i>RUSH</i>','30 sec · 27 gates')
   $('action').textContent='Start run →'
   $('hint').innerHTML='Tap when the comet enters the <span class="lime">green arc</span>.'
   $('show').disabled=false
