@@ -49,3 +49,11 @@ node test.cjs
 The optional browser regression test requires Playwright with its bundled Chromium. Run `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`, then `node browser-test.cjs`. To use an installed Edge browser, set the environment variable `BROWSER_CHANNEL` to `msedge` instead of installing Chromium. By default the test uses the local HTML file. You can point `GAME_URL` at a running booth station instead. It launches a temporary browser profile and advances a simulated clock through 60 rounds and a date change. No test records are added to the actual booth browser.
 
 [JetBrains workflow, inspection limits and test methodology](TOOLING.md)
+
+## Cloud9 booth challenge
+
+An independent fan game for the hackathon. All artwork is original. There are no official logos or Riot game assets.
+
+Finish a run, open **Top 10**, then choose **Download recap · CSV**. The station exports all completed runs for the current local day, including runs outside the top ten. Opening, Pressure and Clutch each contain nine gates. The daily meters show the share of successful gates across all runs, including idle rounds. A run is not a unique visitor. The spectator view shows the same rates without a download button. Export before midnight if you want to keep the day’s recap.
+
+Read the [JetBrains and AI workflow story](AI_SHOWCASE.md) for the IntelliJ plugin, build evidence and instructions. Edit ide/station.html to change the page template. The plugin generates index.html.

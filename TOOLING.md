@@ -23,3 +23,7 @@ For interactive use, select a local JDK 17 in Project Structure. The repository 
 The first prototype moved the next gate according to the number of successful hits. A miss could put two pilots on different courses, which made a comparison against the leader misleading. Codex assisted with moving the schedule into a deterministic engine and building tests for misses, repeated presses and score boundaries. We also moved the decorative planet after a 375 × 667 browser capture showed it behind the target.
 
 The test suite combines 1,000 engine simulations, a temporary HTTP server and an accelerated browser test with a real second window. A separate real-time screen capture uses scripted inputs to show a full run and the next player. These checks do not measure real booth traffic or human reaction times.
+
+## Booth recap update
+
+The IntelliJ application starter introduced in commit 1e727cb generated the daily recap panel in the shipped HTML. See [AI_SHOWCASE.md](AI_SHOWCASE.md) for the implementation, division of work, limitations and reproduction steps. The earlier inspection limitation above concerns the Java module, separate from the successful plugin runs.
