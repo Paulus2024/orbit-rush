@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Rush · Uji pemain baru</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#233969,#080e26 78%);min-height:100svh;margin:0;color:#f5f8ff;font:16px/1.55 system-ui}
+main{max-width:640px;padding:6svh 6vw 5svh;margin:auto;box-sizing:content-box}
+strong{font:bold 14px monospace;color:#88edff;letter-spacing:.13em}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.06;letter-spacing:-.05em;font-weight:900;margin:14px 0}
+h1 i{color:#deff61}label{display:block;margin:18px 0}p{color:#d5def0}
+button{font:bold 16px system-ui;color:#0c1430;background:#deff61;padding:13px 23px;border:0;border-radius:28px;cursor:pointer}
+textarea,select{display:block;background:#111c3c;border:1px solid #849ac7;padding:11px;border-radius:10px;font:inherit;color:white;width:100%;margin-top:6px}
+textarea{min-height:95px}#result{min-height:175px;font:14px/1.5 monospace}
+iframe{border:0;position:fixed;inset:0;width:100%;height:100%}
+#stop{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);background:#1b2e58;color:white;border:1px solid #84dcff;font-size:13px;white-space:nowrap}
+[hidden]{display:none!important}
+</style>
+<main>
+<strong>ORBIT RUSH &nbsp; / &nbsp; UJI PEMAIN BARU</strong>
+<section id="welcome">
+<h1>Coba <i>satu ronde.</i></h1>
+<p>Untuk yang belum pernah bermain atau menonton contoh permainan ini. Coba sendiri tanpa bantuan. Setelah selesai, jawab tiga pertanyaan singkat.</p>
+<p>Waktu mulai, jumlah hit, skor, dan jawabanmu hanya ada di halaman ini. Hasil tidak masuk papan skor dan tidak dikirim otomatis. Kamu bisa meninjau hasil sebelum membagikannya atau menutup tab kapan saja.</p>
+<p>Jika setuju, buka game dan coba satu ronde. Kalau belum tahu cara memulai, pilihan untuk berhenti akan muncul setelah 15 detik.</p>
+<button id="go">Saya setuju, buka game →</button>
+</section>
+<section id="survey" hidden>
+<h1>Apa yang kamu <i>pahami?</i></h1>
+<form id="questions">
+<label>Menurutmu, kapan harus menekan? Jika belum tahu, tulis “belum tahu”. Jangan masukkan identitas pribadi.
+<textarea id="answer" required maxlength="160"></textarea></label>
+<label>Apakah kamu mendapat petunjuk dari orang lain?
+<select id="help" required><option value="">Pilih</option><option>Tidak</option><option>Ya</option></select></label>
+<label>Bagian paling membingungkan
+<select id="issue" required><option value="">Pilih</option><option>Tidak ada</option><option>Memulai</option><option>Kontrol</option><option>Waktu menekan</option><option>Skor</option><option>Lainnya</option></select></label>
+<button>Periksa hasil</button>
+</form>
+</section>
+<section id="review" hidden>
+<h1>Terima <i>kasih!</i></h1>
+<p>Periksa isi laporan. Jika bersedia, salin seluruh teks dan kirim sendiri ke pengundang melalui pesan pribadi. Akun pengirim bisa terlihat oleh penerima. Tidak ada data yang dikirim dari game.</p>
+<textarea readonly id="result" aria-label="Laporan uji"></textarea>
+<button id="copy">Salin hasil</button> <button id="edit">Ubah jawaban</button>
+<p role="status" id="status"></p>
+</section>
+</main>
+<iframe hidden title="Orbit Rush" id="game"></iframe>
+<button id="stop" hidden>Saya belum bisa memulai</button>
+<script>
+const $=id=>document.getElementById(id)
+let opened,timeout,closedTrial=false,started=false
+const report={version:'OR1',id:crypto.randomUUID(),startMs:null,hits:null,score:null,device:'Tidak memulai'}
+function show(id){
+ for(const name of ['welcome','survey','review'])$(name).hidden=name!==id
+ window.scrollTo(0,0)
+}
+function finish(){
+ closedTrial=true
+ clearTimeout(timeout)
+ $('stop').hidden=$('game').hidden=true
+ $('game').remove()
+ show('survey')
+}
+$('go').onclick=()=>{
+ $('go').disabled=true
+ const game=$('game')
+ game.onload=()=>{
+  if(!game.contentWindow.document.getElementById('action')?.textContent){
+   $('go').textContent='Gagal memuat. Muat ulang halaman.'
+   return
+  }
+  show(null)
+  game.hidden=false
+  game.contentWindow.focus()
+  opened=performance.now()
+  const record=e=>{
+   if(!started && (e.code==='Space'||e.code==='Enter'||e.target.id==='action'))
+    report.device=e.pointerType==='touch'?'Touch':e.pointerType?'Mouse':e.code==='Enter'?'Enter':'Space'
+  }
+  game.contentWindow.addEventListener('pointerdown',record,true)
+  game.contentWindow.addEventListener('keydown',record,true)
+  timeout=setTimeout(()=>{if(!started)$('stop').hidden=false},15000)
+ }
+ game.src='./index.html?trial=1'
+}
+$('stop').onclick=finish
+onmessage=e=>{
+ if(closedTrial||e.source!==$('game').contentWindow||e.origin!==location.origin||!e.data)return
+ if(e.data.event==='started'&&!started){
+  started=true
+  report.startMs=Math.round(performance.now()-opened)
+  clearTimeout(timeout)
+  $('stop').hidden=true
+ }else if(e.data.event==='finished'&&started){
+  report.hits=e.data.hits
+  report.score=e.data.score
+  finish()
+ }
+}
+$('questions').onsubmit=e=>{
+ e.preventDefault()
+ if(!$('answer').value.trim())return $('answer').focus()
+ Object.assign(report,{answer:$('answer').value.trim(),help:$('help').value,issue:$('issue').value})
+ $('result').value=JSON.stringify(report)
+ $('status').textContent=''
+ show('review')
+}
+$('edit').onclick=()=>show('survey')
+$('copy').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($('result').value)
+  $('status').textContent='Tersalin. Hasil belum dikirim.'
+ }catch{
+  $('result').select()
+  $('status').textContent='Gunakan perintah Salin pada perangkatmu.'
+ }
+}
+</script>
+</html>

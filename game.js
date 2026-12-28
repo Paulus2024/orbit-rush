@@ -1,13 +1,18 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const spectator=location.hash==='#scores'
-const key='orbit-rush-27-v1'
+const trial=new URLSearchParams(location.search).has('trial')
+const key=trial?'orbit-trial':'orbit-rush-27-v1'
+function trialEvent(event,stats={}){
+  if(trial && parent!==window)parent.postMessage({event,...stats},location.origin==='null'?'*':location.origin)
+}
 const today=()=>new Date().toDateString()
 const fmt=n=>n.toLocaleString('en-US')
 const signed=n=>(n>0?'+':'')+n
 let day,records=[],stored=true,mode,start,reset,run,pilot,ghost,context,sound=true,liveAt=0
 let channel
-try{ channel=new BroadcastChannel(key) }catch{}
+if(trial){stored=false;$('show').hidden=true}
+else try{ channel=new BroadcastChannel(key) }catch{}
 function beep(hz,duration=.1){
   if(!sound||!window.AudioContext)return
   try{
@@ -37,7 +42,7 @@ function render(){
   recap()
   const ranking=records.slice().sort((a,b)=>b.score-a.score || a.id-b.id)
   $('best').textContent='Daily best / '+fmt(ranking[0]?.score||0)
-  $('status').textContent=stored?'Space / Click / Tap':'Memory only'
+  $('status').textContent=stored||trial?'Space / Click / Tap':'Memory only'
   const list=document.querySelector('ol');list.replaceChildren()
   if(!ranking.length)list.textContent='Be the first pilot to finish a run.'
   ranking.slice(0,10).forEach((v,i)=>{
@@ -112,6 +117,7 @@ function ready(){
   $('show').disabled=false
 }
 function begin(t){
+  trialEvent('started')
   load();ghost=render()
   pilot=1+(records.at(-1)?.id||0)
   mode='play';start=t;run=new Orbit.Run()
@@ -137,6 +143,11 @@ function feedback(ms){
 }
 function finish(t){
   mode='result';reset=t+12000
+  if(trial){
+    reset=Infinity
+    $('action').hidden=true
+    trialEvent('finished',{hits:run.hits,score:run.score})
+  }
   load()
   pilot=(records.at(-1)?.id||0)+1
   const row={id:pilot,day,score:run.score,splits:run.log.map(x=>x.total),marks:run.log.map(x=>x.value?x.offset:null)}
@@ -174,7 +185,7 @@ function input(){
     $('chain').previousElementSibling.textContent='Combo'
     begin(t);update(t)
   }else if(mode==='result'){
-    if(t>reset-11200)ready()
+    if(!trial && t>reset-11200)ready()
   }else update(t,true)
 }
 $('action').onclick=e=>{if(mode!=='play'||e.detail===0)input()}

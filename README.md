@@ -57,3 +57,11 @@ An independent fan game for the hackathon. All artwork is original. There are no
 Finish a run, open **Top 10**, then choose **Download recap · CSV**. The station exports all completed runs for the current local day, including runs outside the top ten. Opening, Pressure and Clutch each contain nine gates. The daily meters show the share of successful gates across all runs, including idle rounds. A run is not a unique visitor. The spectator view shows the same rates without a download button. Export before midnight if you want to keep the day’s recap.
 
 Read the [JetBrains and AI workflow story](AI_SHOWCASE.md) for the IntelliJ plugin, build evidence and instructions. Edit ide/station.html to change the page template. The plugin generates index.html.
+
+## Optional first-play study
+
+[Indonesian participant page](https://paulus2024.github.io/orbit-rush/playtest.html) · Use the HTTPS page in a modern browser. The optional study is separate from the offline Java booth launcher.
+
+The participant opens a fresh run after reading the consent screen. The page records elapsed time from display of the game to start, input method, hits and score in memory. A participant who cannot start can report that after 15 seconds. The page asks for a timing explanation and self-reported assistance. It lets the participant edit and copy a short JSON report. No survey response is posted to a server. Sharing is manual. The study neither reads nor updates the daily leaderboard.
+
+Run `node playtest-test.cjs` with the same Playwright setup as the browser checks to reproduce the automated keyboard and non-start tests. Scripted runs are excluded from any human results.
